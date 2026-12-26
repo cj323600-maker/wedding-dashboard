@@ -93,11 +93,18 @@ async function route(req, env, path) {
       if (String(ver) === new URL(req.url).searchParams.get('v')) return [200, { ver }]; // 바뀐 것이 없으면 짧게 답함
       const [list, people] = await env.DB.batch([
         env.DB.prepare('SELECT * FROM rsvp ORDER BY at DESC'), env.DB.prepare('SELECT * FROM people ORDER BY ord')]);
-      return [200, { ver, list: list.results, people: people.results }];
+      return [200, { ver, list: list.results, people: people.results, edit: true }]; // edit: 화면이 수정 버튼을 보여도 되는지 확인하는 표시
     }
     if (at === 'POST /admin/delete') {
       const d = await body();
       const [r] = await env.DB.batch([env.DB.prepare('DELETE FROM rsvp WHERE id = ?').bind(String(d?.id || '')), bump(env)]);
+      return [200, { ok: r.meta.changes === 1 }];
+    }
+    if (at === 'POST /admin/edit') { // 접수시각은 그대로 두고 내용만 고침
+      const v = check(await body());
+      if (!v) return [400, { ok: false }];
+      const [id, , ...rest] = v;
+      const [r] = await env.DB.batch([env.DB.prepare('UPDATE rsvp SET side=?, name=?, go=?, meal=?, adult=?, child=? WHERE id=?').bind(...rest, id), bump(env)]);
       return [200, { ok: r.meta.changes === 1 }];
     }
     if (at === 'POST /admin/people') {
