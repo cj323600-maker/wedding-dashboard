@@ -1,6 +1,7 @@
-// 청첩장 참석 회신 서버 (Cloudflare Workers + D1)
+// 청첩장 참석 회신, 방명록 서버 (Cloudflare Workers + D1)
 // 비밀값은 이 코드에 적지 않고 Cloudflare에만 둡니다: ADMIN_PW(관리 비밀번호), SESSION_KEY(로그인 확인용 무작위 값)
 const MAX_RSVP = 3000;            // 장난 회신으로 저장소가 넘치지 않도록 제한
+const MAX_BOOK = 1000;            // 방명록도 같은 이유로 제한
 const LOGIN_TRIES = 5;            // 이만큼 틀리면
 const LOGIN_LOCK = 15 * 60e3;     // 15분 동안 잠금
 const LOGIN_DAY = 300;            // 여러 곳에서 나눠 맞혀 보는 경우까지 막는 하루 전체 한도
@@ -32,15 +33,28 @@ async function hit(env, k, span) {
     .bind(k, now + span, now).first();
 }
 
+const ID = /^[a-z0-9]{8,40}$/, tidy = v => String(v || '').replace(/\s+/g, ' ').trim();
 function check(d) {
   if (!d || typeof d !== 'object') return null;
-  const name = String(d.name || '').replace(/\s+/g, ' ').trim(), yes = d.go === '참석';
+  const name = tidy(d.name), yes = d.go === '참석';
   const int = (v, min) => Number.isInteger(v) && v >= min && v <= 20;
-  if (!/^[a-z0-9]{8,40}$/.test(String(d.id || ''))) return null;
+  if (!ID.test(String(d.id || ''))) return null;
   if (!['신랑측', '신부측'].includes(d.side) || !['참석', '불참'].includes(d.go)) return null;
   if (!name || name.length > 20 || /[\u0000-\u001f]/.test(name)) return null;
   if (yes && (!int(d.adult, 1) || !int(d.child, 0) || !['식사함', '식사 안 함'].includes(d.meal))) return null;
   return [String(d.id), Date.now(), d.side, name, d.go, yes ? d.meal : '-', yes ? d.adult : 0, yes ? d.child : 0];
+}
+// 방명록 글: 줄바꿈은 살리고 빈 줄은 하나까지만
+function note(d) {
+  const name = tidy(d?.name), text = String(d?.text || '').replace(/\t/g, ' ').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (!ID.test(String(d?.id || '')) || !name || name.length > 20 || !text || text.length > 200 || /[\u0000-\u0009\u000b-\u001f]/.test(name + text)) return null;
+  return [String(d.id), Date.now(), name, text];
+}
+// 방명록 표는 처음 쓸 때 만듦. 서버를 올리기만 하면 되고 따로 할 일이 없도록
+let made = false;
+async function book(env) {
+  if (!made) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS book (id TEXT PRIMARY KEY, at INTEGER NOT NULL, name TEXT NOT NULL, text TEXT NOT NULL)').run(); made = true; }
+  return env.DB;
 }
 const bump = env => env.DB.prepare(`UPDATE meta SET v = v + 1 WHERE k = 'ver'`);
 
@@ -53,9 +67,11 @@ async function route(req, env, path) {
   const at = `${req.method} ${path}`;
 
   // ── 하객용 ──
-  if (at === 'GET /info') { // 번호가 적힌 분만 내보냄. 하객 회신은 절대 내보내지 않음
-    const r = await env.DB.prepare(`SELECT side, role, name, bank, account, phone FROM people WHERE account <> '' OR phone <> '' ORDER BY ord`).all();
-    return [200, { people: r.results }];
+  if (at === 'GET /info') { // 계좌번호가 적힌 분만 내보냄. 전화번호와 하객 회신은 절대 내보내지 않음
+    const r = await env.DB.prepare(`SELECT side, role, name, bank, account FROM people WHERE account <> '' ORDER BY ord`).all();
+    let notes; // 방명록에 문제가 있어도 계좌번호는 나오게 함
+    try { notes = (await (await book(env)).prepare('SELECT name, text FROM book ORDER BY at DESC, rowid DESC LIMIT 300').all()).results; } catch (e) { console.error(e); }
+    return [200, { people: r.results, book: notes }];
   }
   if (at === 'POST /rsvp') {
     const v = check(await body());
@@ -67,6 +83,17 @@ async function route(req, env, path) {
     ]);
     if (r.meta.changes) return [200, { ok: true }];
     const old = await env.DB.prepare('SELECT 1 FROM rsvp WHERE id = ?').bind(v[0]).first(); // 다시 보낸 회신이면 이미 저장됨
+    return old ? [200, { ok: true }] : [503, { ok: false }];
+  }
+
+  if (at === 'POST /guestbook') {
+    const v = note(await body());
+    if (!v) return [400, { ok: false }];
+    if ((await hit(env, 'g:' + await who(req, env), 10 * 60e3)).n > 60) return [429, { ok: false }];
+    const [r] = await (await book(env)).batch([
+      env.DB.prepare(`INSERT OR IGNORE INTO book SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM book) < ${MAX_BOOK}`).bind(...v), bump(env)]);
+    if (r.meta.changes) return [200, { ok: true }];
+    const old = await env.DB.prepare('SELECT 1 FROM book WHERE id = ?').bind(v[0]).first(); // 다시 보낸 글이면 이미 저장됨
     return old ? [200, { ok: true }] : [503, { ok: false }];
   }
 
@@ -91,13 +118,13 @@ async function route(req, env, path) {
     if (at === 'GET /admin/data') {
       const ver = await env.DB.prepare(`SELECT v FROM meta WHERE k = 'ver'`).first('v');
       if (String(ver) === new URL(req.url).searchParams.get('v')) return [200, { ver }]; // 바뀐 것이 없으면 짧게 답함
-      const [list, people] = await env.DB.batch([
-        env.DB.prepare('SELECT * FROM rsvp ORDER BY at DESC'), env.DB.prepare('SELECT * FROM people ORDER BY ord')]);
-      return [200, { ver, list: list.results, people: people.results, edit: true }]; // edit: 화면이 수정 버튼을 보여도 되는지 확인하는 표시
+      const [list, people, notes] = await (await book(env)).batch([env.DB.prepare('SELECT * FROM rsvp ORDER BY at DESC'),
+        env.DB.prepare('SELECT ord, side, role, name, bank, account FROM people ORDER BY ord'), env.DB.prepare('SELECT * FROM book ORDER BY at DESC, rowid DESC')]);
+      return [200, { ver, list: list.results, people: people.results, book: notes.results, edit: true }]; // edit: 화면이 수정 버튼을 보여도 되는지 확인하는 표시
     }
-    if (at === 'POST /admin/delete') {
-      const d = await body();
-      const [r] = await env.DB.batch([env.DB.prepare('DELETE FROM rsvp WHERE id = ?').bind(String(d?.id || '')), bump(env)]);
+    if (at === 'POST /admin/delete' || at === 'POST /admin/book-delete') {
+      const d = await body(), from = at.endsWith('book-delete') ? 'book' : 'rsvp';
+      const [r] = await (await book(env)).batch([env.DB.prepare(`DELETE FROM ${from} WHERE id = ?`).bind(String(d?.id || '')), bump(env)]);
       return [200, { ok: r.meta.changes === 1 }];
     }
     if (at === 'POST /admin/edit') { // 접수시각은 그대로 두고 내용만 고침
@@ -109,9 +136,10 @@ async function route(req, env, path) {
     }
     if (at === 'POST /admin/people') {
       const d = await body(), L = Array.isArray(d?.people) ? d.people : [];
-      const rows = L.map(p => [String(p.bank || '').trim(), String(p.account || '').trim(), String(p.phone || '').trim(), +p.ord]);
-      if (!rows.length || rows.length > 6 || rows.some(([b, a, p, o]) => b.length > 20 || !/^[\d -]{0,30}$/.test(a) || !/^[\d +-]{0,20}$/.test(p) || !(o >= 1 && o <= 6) || (a && !b))) return [400, { ok: false }];
-      await env.DB.batch([...rows.map(r => env.DB.prepare('UPDATE people SET bank=?, account=?, phone=? WHERE ord=?').bind(...r)), bump(env)]);
+      const rows = L.map(p => [String(p.bank || '').trim(), String(p.account || '').trim(), +p.ord]);
+      if (!rows.length || rows.length > 6 || rows.some(([b, a, o]) => b.length > 20 || !/^[\d -]{0,30}$/.test(a) || !(o >= 1 && o <= 6) || (a && !b))) return [400, { ok: false }];
+      // 전화번호는 더 이상 받지 않으며, 예전에 적은 번호가 남아 있으면 저장할 때 지움
+      await env.DB.batch([...rows.map(r => env.DB.prepare(`UPDATE people SET bank=?, account=?, phone='' WHERE ord=?`).bind(...r)), bump(env)]);
       return [200, { ok: true }];
     }
   }
