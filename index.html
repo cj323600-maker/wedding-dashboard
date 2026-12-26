@@ -118,7 +118,7 @@ async function poll(){clearTimeout(timer);if(!token||busy)return;busy=true;const
     else{$('login').hidden=true;$('panel').hidden=false;
       if(j.list){ver=j.ver;list=j.list;canEdit=!!j.edit;const fresh=known?list.filter(r=>!known.has(r.id)):[];known=new Set(list.map(r=>r.id));draw(new Set(fresh.map(r=>r.id)));
         if(fresh.length)say(fresh.length>1?`새 회신 ${fresh.length}건이 왔습니다`:`${fresh[0].name}님이 회신했습니다`);
-        people=j.people;if(!dirty)form()}
+        people=j.people;if(!dirty&&!$('save').disabled)form()}
       $('live').className='sub';$('live').textContent='새 회신을 자동으로 받는 중'}}}
   catch{if(g==gen){$('live').className='sub off';$('live').textContent='연결이 끊겨 다시 연결하는 중';if($('panel').hidden)$('lerr').textContent='연결하지 못했습니다. 잠시 뒤 다시 시도합니다.'}}
   busy=false;if(token&&!document.hidden&&!$('admin').hidden)timer=setTimeout(poll,3000)}
@@ -176,6 +176,7 @@ function form(){$('plist').replaceChildren(...people.map(p=>{const d=el('div','w
 $('ppl').oninput=()=>dirty=true;
 $('ppl').onsubmit=async e=>{e.preventDefault();const o={};for(const i of $('plist').querySelectorAll('input'))(o[i.dataset.o]||={ord:+i.dataset.o})[i.dataset.k]=i.value.trim();const L=Object.values(o),bad=t=>$('perr').textContent=t;bad('');
   if(L.some(p=>p.account&&!p.bank))return bad('계좌번호를 적은 분은 은행도 적어 주세요.');if(L.some(p=>/[^\d -]/.test(p.account)||/[^\d +-]/.test(p.phone)))return bad('계좌번호와 전화번호는 숫자와 - 만 적어 주세요.');
-  $('save').disabled=true;try{const{s,j}=await call('POST','/admin/people',{people:L});if(s==401)leave('로그인 시간이 끝났습니다. 다시 들어와 주세요.');else if(!j.ok)throw 0;else{dirty=false;say('저장했습니다. 청첩장에 바로 나옵니다')}}catch{bad('저장하지 못했습니다. 다시 눌러 주세요.')}$('save').disabled=false};
+  $('save').disabled=true;dirty=false; // 저장하는 동안 더 적은 번호가 있으면 oninput이 다시 true로 바꿔, 자동 새로고침에 지워지지 않음
+  try{const{s,j}=await call('POST','/admin/people',{people:L});if(s==401)leave('로그인 시간이 끝났습니다. 다시 들어와 주세요.');else if(!j.ok)throw 0;else say('저장했습니다. 청첩장에 바로 나옵니다')}catch{dirty=true;bad('저장하지 못했습니다. 다시 눌러 주세요.')}$('save').disabled=false};
 tab(location.hash=='#admin'?'admin':'home');
 }</script></body></html>
