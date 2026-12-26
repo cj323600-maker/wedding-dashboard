@@ -1,0 +1,8 @@
+{
+  "name": "wedding-rsvp",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": { "ORIGINS": "https://cj323600-maker.github.io" },
+  "d1_databases": [{ "binding": "DB", "database_name": "wedding-rsvp", "database_id": "3a6dc640-f6a0-479a-a2e3-9bb077e538d7" }]
+}
