@@ -16,6 +16,11 @@ export default {
     try { r = await fetch(from, { method: req.method, headers: ask }); } catch (e) { console.error(e); }
     // 가져오지 못하면 원래 주소로 보내, 하객이 빈 화면을 보지 않게 함
     if (!r || r.status >= 500 || r.status === 403 || r.status === 429) return Response.redirect(new URL('.' + url.pathname, HOME) + url.search, 302);
+    if (r.status >= 400) {
+      // 주소 뒤에 글자가 잘못 붙어 없는 화면이 되면 청첩장으로 보냄. 사진 같은 파일이 없으면 빈 404만 보냄
+      const page = url.pathname !== '/' && !/^\/\.well-known\/|\.[a-z0-9]{1,5}$/i.test(url.pathname);
+      return page ? Response.redirect(url.origin + '/', 302) : new Response(null, { status: r.status });
+    }
     const h = new Headers({ 'X-Content-Type-Options': 'nosniff' });
     for (const k of ['Content-Type', 'Cache-Control', 'ETag', 'Last-Modified']) if (r.headers.has(k)) h.set(k, r.headers.get(k));
     if (!r.ok || !/html|javascript/.test(h.get('Content-Type') || '')) return new Response(r.body, { status: r.status, headers: h });
