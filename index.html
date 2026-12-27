@@ -108,7 +108,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 let sayT;const say=t=>{$('say').textContent=t;$('say').hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>$('say').hidden=true,3000)};
 // 청첩장 탭
 const n=Math.round((Date.UTC(2027,2,27)-Date.parse(new Date(Date.now()+324e5).toISOString().slice(0,10)))/864e5);
-$('dday').textContent=n>0?`${n}일 전`:n?'결혼했습니다':'오늘';$('see').href=SITE;
+$('dday').textContent=n>0?`${n}일 전`:n?'결혼했습니다':'오늘';$('see').href=LINK;
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);say('링크를 복사했습니다')}catch{say('복사하지 못했습니다')}};window.kakaoShare?.($('kakao'),say);
 // 탭
 const tab=k=>{for(const t of['home','admin']){const on=t==k;$(t).hidden=!on;$('t-'+t).ariaSelected=on;$('t-'+t).tabIndex=on?0:-1}

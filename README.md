@@ -9,8 +9,8 @@
 저장소가 공개이므로 비밀번호, 명단, 계좌번호를 올리지 않습니다. 전화번호는 신상 보호를 위해 서버에서도 받지 않습니다.
 
 ## 서버 올리기
-Cloudflare에 로그인된 PC의 이 폴더에서 `git pull` 다음 `npm run up`(윈도에서 막히면 `npm.cmd run up`). 서버와 새 주소가 함께 올라갑니다. 두 번째부터는 이름이 이미 있다는 붉은 글(already exists)이 나오는데 정상이며, 끝에 `Deployment complete`가 나오면 다 된 것입니다. 필요한 표는 처음 쓸 때 저절로 만들어지고, 받은 회신과 방명록은 그대로 남습니다
-맨 끝에 나오는 `글자.jaejun-yourim.pages.dev`는 임시 주소이고, 앞의 글자와 점을 뺀 것이 진짜 주소입니다. 이름을 이미 다른 사람이 쓰고 있으면 `jaejun-yourim-글자.pages.dev`처럼 뒤에 글자가 붙습니다. 진짜 주소를 청첩장 `config.js`의 `link`와 `index.html`의 `og:url`, `og:image`에 적습니다
+Claude에 Cloudflare를 연결해 두면 Claude에게 올려 달라고 해도 됩니다. 직접 올릴 때는 Cloudflare에 로그인된 PC의 이 폴더에서 `git pull` 다음 `npm run up`(윈도에서 막히면 `npm.cmd run up`). 서버와 새 주소가 함께 올라갑니다. 두 번째부터는 이름이 이미 있다는 붉은 글(already exists)이 나오는데 정상이며, 끝에 `Deployment complete`가 나오면 다 된 것입니다. 필요한 표는 처음 쓸 때 저절로 만들어지고, 받은 회신과 방명록은 그대로 남습니다
+보내는 주소는 https://jaejun-yourim.pages.dev/ 입니다. 맨 끝에 나오는 `글자.jaejun-yourim.pages.dev`는 임시 주소이니 보내지 않습니다. 주소를 바꾸게 되면 청첩장 `config.js`의 `link`, `index.html`의 `og:url`과 `og:image`, `share.js`의 `home`을 함께 고칩니다
 
 ## 사진첩
 관리탭의 사진첩에서 여러 장을 한 번에 넣습니다(60장까지). 고른 사진은 보내기 전에 화면에서 긴 쪽 1600픽셀로 줄이기만 하고, 자르거나 보정하지 않습니다. 사진을 누르면 순서를 바꾸거나 지울 수 있습니다
