@@ -50,9 +50,17 @@ th{font-weight:400;color:var(--sub);font-size:15px}
 .fresh{animation:fresh 6s ease-out}@keyframes fresh{0%,40%{background:#f8dfe3}}
 .empty{padding:34px 0;text-align:center;color:var(--sub);border-block:1px solid var(--line)}
 #blist{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}#blist li{display:flex;align-items:start;gap:12px;padding:12px 0;border-top:1px solid var(--line)}#blist div{flex:1}#blist b{font-size:18px;font-weight:400;margin-right:10px}#blist .txt{white-space:pre-line;line-height:1.7}#blist button{flex:none;min-height:44px;padding:4px 12px;font-size:15px}
+/* 사진첩: 누르면 골라지고, 고른 사진은 아래에 붙어 있는 줄에서 옮기거나 지움 */
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 -20px}.jump button{min-height:44px;padding:4px 14px;border-radius:999px}
+#ph.over{outline:2px dashed var(--deep);outline-offset:10px;border-radius:6px}#pmsg{white-space:pre-line;margin:10px 0 0}#pmsg:empty{display:none}#pbar{height:6px;margin-top:10px;border-radius:3px;background:var(--tint);overflow:hidden}#pbar i{display:block;height:100%;width:0;background:var(--deep);transition:width .3s}
+#pgrid{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(86px,15%),1fr));gap:8px}
+#pgrid button{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border-radius:6px;background:var(--tint);overflow:hidden}#pgrid img{display:block;width:100%;height:100%;object-fit:contain}
+#pgrid span{position:absolute;left:5px;top:5px;min-width:26px;padding:0 7px;border-radius:13px;background:rgb(40 32 28/.68);color:#fff;font-size:14px;line-height:26px;text-align:center}
+#pgrid [aria-pressed=true]{outline:3px solid var(--deep);outline-offset:-3px}#pgrid [aria-pressed=true] img{opacity:.62}#pgrid [aria-pressed=true]::after{content:"";position:absolute;right:7px;top:7px;width:24px;height:24px;border-radius:50%;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.500l3.500 3.500L17 8.500'/%3E%3C/svg%3E")}
+#pact{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px 0 12px;background:var(--bg);border-top:1px solid var(--line)}#pact p{flex:1 1 100%;font-size:15px}#pact button{flex:1 1 auto;min-height:44px;padding:4px 10px}
 .who{display:grid;grid-template-columns:150px 1fr 1.7fr;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .who span{display:none}#save{margin-top:14px}
-#say{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:23px;padding:9px 22px;width:max-content;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px -8px #0006}
+main:has(#pact:not([hidden])) #say{bottom:170px}#say{z-index:3;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:23px;padding:9px 22px;width:max-content;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px -8px #0006}
 @media(max-width:700px){.home{grid-template-columns:1fr}.phone{display:none}
 #rows>li{grid-template-columns:44px auto minmax(0,1fr) auto;gap:0 8px}#rows .ck{grid-area:1/1/span 3}#rows .c1{grid-area:1/2/auto/span 2}#rows .c2,#rows .c3,#rows .c4{font-size:15px}#rows .c4{grid-area:3/2/auto/span 2}#rows .act{grid-area:1/4/span 3;flex-direction:column}
 .sum th,.sum td{padding:10px 4px}.sum th:first-child{padding-left:12px;font-size:15.5px}.sum td:last-child,.sum th:last-child{padding-right:12px}.sum th{font-size:14px}
@@ -72,12 +80,17 @@ th{font-weight:400;color:var(--sub);font-size:15px}
 <div class="bar"><p class="sub" id="live" role="status"></p><button id="out">로그아웃</button></div>
 <table class="sum"><thead><tr><th scope="col"><span hidden>구분</span></th><th scope="col">어른</th><th scope="col">어린이</th><th scope="col">참석</th><th scope="col">식사</th><th scope="col">불참</th></tr></thead><tbody id="sum"></tbody></table>
 <p class="sub" style="margin-top:8px">참석은 어른과 어린이를 더한 인원, 불참은 회신한 건수입니다.</p>
-<h2>회신 명단</h2>
+<div class="jump" id="jump" role="group" aria-label="바로 가기"><button data-to="h-list">회신 명단</button><button data-to="ph">사진첩</button><button data-to="bk">방명록</button><button data-to="h-bank">계좌번호</button></div>
+<h2 id="h-list">회신 명단</h2>
 <div class="tools"><div class="seg" id="seg" role="group" aria-label="구분"><button aria-pressed="true">전체</button><button aria-pressed="false">신랑측</button><button aria-pressed="false">신부측</button></div><input id="q" type="search" placeholder="이름 검색" aria-label="이름 검색"><button id="csv">엑셀 저장</button></div>
 <div id="pick"><label><input type="checkbox" id="all">모두 선택</label><button id="delsel" disabled>선택 삭제</button></div>
 <ul id="rows"></ul><p class="empty" id="none"></p>
+<div id="ph"><h2>사진첩</h2><div id="pbox"><p class="sub" style="margin-bottom:12px">여기에 넣은 사진은 청첩장에 바로 공개됩니다. 여러 장을 한 번에 고를 수 있고, 60장까지 들어갑니다.</p>
+<button class="main" id="padd">사진 넣기</button><input type="file" id="pfile" accept="image/*" multiple hidden><div id="pbar" hidden><i></i></div><p id="pmsg" role="status"></p>
+<ul id="pgrid"></ul><div id="pact" hidden><p id="pcnt"></p><button data-a="first">맨 앞으로</button><button data-a="prev">한 칸 앞</button><button data-a="next">한 칸 뒤</button><button data-a="del">삭제</button><button data-a="off">선택 해제</button></div></div>
+<p class="empty" id="pold" hidden>서버를 새로 올린 뒤 이 화면을 새로 고치면 여기에서 사진을 넣을 수 있습니다.</p></div>
 <div id="bk" hidden><h2>방명록</h2><p class="sub" style="margin-bottom:12px">청첩장에 그대로 공개되는 글입니다. 여기에서 삭제하면 청첩장에서도 사라집니다.</p><ul id="blist"></ul><p class="empty" id="bnone">아직 남겨진 축하 글이 없습니다.</p></div>
-<h2>계좌번호</h2><p class="sub" style="margin-bottom:12px">여기에 적은 계좌번호는 청첩장에 그대로 공개됩니다. 비워 두면 나오지 않습니다.</p>
+<h2 id="h-bank">계좌번호</h2><p class="sub" style="margin-bottom:12px">여기에 적은 계좌번호는 청첩장에 그대로 공개됩니다. 비워 두면 나오지 않습니다.</p>
 <form id="ppl"><div id="plist"></div><p class="err" id="perr" role="alert"></p><button class="main" id="save">저장하기</button></form>
 </div></section>
 <div id="say" role="status" hidden></div></main>
@@ -105,9 +118,9 @@ for(const k of['home','admin'])$('t-'+k).onclick=()=>tab(k);
 document.querySelector('.tabs').onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const k=$('home').hidden?'home':'admin';tab(k);$('t-'+k).focus()}};
 // 서버
 let token=sessionStorage.getItem('wd')||'',ver='',list=[],people=null,side='전체',timer,busy=false,known=null,dirty=false,gen=0,canEdit=false,sel=new Set(),editing=null;
-const call=async(m,p,b)=>{const r=await fetch(API+p,{method:m,headers:token?{Authorization:'Bearer '+token}:{},body:b&&JSON.stringify(b),signal:AbortSignal.timeout?.(15000)});return{s:r.status,j:await r.json()}};
-const leave=t=>{gen++;token='';ver='';list=[];people=known=null;dirty=false;sel.clear();if($('ed').open)$('ed').close();clearTimeout(timer);sessionStorage.removeItem('wd');for(const i of['rows','sum','plist','blist'])$(i).replaceChildren();$('panel').hidden=true;$('login').hidden=false;$('lerr').textContent=t||''};
-$('out').onclick=()=>leave();
+const call=async(m,p,b,wait=15000)=>{const r=await fetch(API+p,{method:m,headers:token?{Authorization:'Bearer '+token}:{},body:b&&JSON.stringify(b),signal:AbortSignal.timeout?.(wait)});return{s:r.status,j:await r.json()}};
+const leave=t=>{gen++;token='';ver='';list=[];people=known=null;dirty=false;sel.clear();if($('ed').open)$('ed').close();clearTimeout(timer);sessionStorage.removeItem('wd');for(const i of['rows','sum','plist','blist','pgrid'])$(i).replaceChildren();shots=[];chosen.clear();tiles.clear();$('pact').hidden=true;$('pmsg').textContent='';$('panel').hidden=true;$('login').hidden=false;$('lerr').textContent=t||''};
+$('out').onclick=()=>{if(!sending||confirm('사진을 넣고 있습니다. 지금 로그아웃하면 남은 사진은 들어가지 않습니다.'))leave()};
 $('login').onsubmit=async e=>{e.preventDefault();if($('go').disabled||!$('pw').value)return;$('go').disabled=true;$('lerr').textContent='';
   try{const{s,j}=await call('POST','/admin/login',{pw:$('pw').value});
     if(j.ok){token=j.token;sessionStorage.setItem('wd',token);$('pw').value='';await poll()}
@@ -115,13 +128,14 @@ $('login').onsubmit=async e=>{e.preventDefault();if($('go').disabled||!$('pw').v
     if(s==401&&!j.left)$('lerr').textContent='비밀번호가 다릅니다. 15분 뒤 다시 해 주세요.'}
   catch{$('lerr').textContent='연결하지 못했습니다. 인터넷을 확인해 주세요.'}$('go').disabled=false};
 // 3초마다 새 회신 확인 (화면을 보고 있을 때만)
-async function poll(){clearTimeout(timer);if(!token||busy)return;busy=true;const g=gen;
+async function poll(){clearTimeout(timer);if(!token||busy)return;busy=true;const g=gen,t0=turn;
   try{const{s,j}=await call('GET','/admin/data?v='+ver);
     if(g==gen){if(s==401)leave('로그인 시간이 끝났습니다. 다시 들어와 주세요.');else if(s!=200)throw 0;
     else{$('login').hidden=true;$('panel').hidden=false;
       if(j.list){ver=j.ver;list=j.list;canEdit=!!j.edit;const fresh=known?list.filter(r=>!known.has(r.id)):[];known=new Set(list.map(r=>r.id));draw(new Set(fresh.map(r=>r.id)));
         if(fresh.length)say(fresh.length>1?`새 회신 ${fresh.length}건이 왔습니다`:`${fresh[0].name}님이 회신했습니다`);
-        shelf(j.book);people=j.people;if(!dirty&&!$('save').disabled)form()}
+        shelf(j.book);if(t0==turn)wall(j.photos);else ver=''; // 그 사이에 사진 순서를 바꿨으면 다시 받음
+        const old=JSON.stringify(people);people=j.people;if(!dirty&&!$('save').disabled&&JSON.stringify(people)!=old)form()}
       $('live').className='sub';$('live').textContent='새 회신을 자동으로 받는 중'}}}
   catch{if(g==gen){$('live').className='sub off';$('live').textContent='연결이 끊겨 다시 연결하는 중';if($('panel').hidden)$('lerr').textContent='연결하지 못했습니다. 잠시 뒤 다시 시도합니다.'}}
   busy=false;if(token&&!document.hidden&&!$('admin').hidden)timer=setTimeout(poll,3000)}
@@ -177,6 +191,50 @@ $('csv').onclick=()=>{const safe=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v)&&v!='
 const shelf=L=>{$('bk').hidden=!L;if(!L)return;$('blist').hidden=!L.length;$('bnone').hidden=!!L.length;$('blist').replaceChildren(...L.map(r=>{const li=el('li'),d=el('div'),h=el('p'),x=el('button','','삭제');h.append(el('b','',r.name),el('span','sub',when(r.at)));d.append(h,el('p','txt',r.text));
   x.ariaLabel=r.name+' 축하 글 삭제';x.onclick=async()=>{if(!confirm(`${r.name}님의 축하 글을 삭제할까요? 되돌릴 수 없습니다.`))return;x.disabled=true;
     try{const{s}=await call('POST','/admin/book-delete',{id:r.id});if(s==401)return leave(expired);if(s!=200)throw 0;shelf(L=L.filter(v=>v!=r));say('삭제했습니다')}catch{x.disabled=false;say('삭제하지 못했습니다')}};li.append(d,x);return li}))};
+// 사진첩: 고른 사진을 이 화면에서 알맞은 크기로 줄여 차례로 보냄. 자르거나 보정하지 않음
+let shots=[],chosen=new Set(),tiles=new Map(),sending=false,moving=0,turn=0,line=Promise.resolve();
+$('jump').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=$(b.dataset.to),f=h.querySelector('h2')||h;h.scrollIntoView({behavior:'smooth'});f.tabIndex=-1;f.style.outline='none';f.focus({preventScroll:true})};
+const tile=p=>{const li=el('li'),b=el('button'),m=el('img');b.type='button';m.src=`${API}/photo/${p.id}-s`;m.alt='';m.loading='lazy';let n=0;m.onerror=()=>{if(n++<5)setTimeout(()=>{if(m.isConnected)m.src=m.src},3000*n)};b.append(m,el('span'));b.onclick=()=>{chosen.has(p.id)?chosen.delete(p.id):chosen.add(p.id);wall(shots)};li.append(b);return li};
+function wall(L){$('pbox').hidden=!L;$('pold').hidden=!!L;$('jump').querySelector('[data-to=bk]').hidden=$('bk').hidden;if(!L||moving&&L!=shots)return;shots=L;
+  for(const i of chosen)if(!L.some(p=>p.id==i))chosen.delete(i);
+  const now=L.map((p,i)=>{if(!tiles.has(p.id))tiles.set(p.id,tile(p));const li=tiles.get(p.id),b=li.firstChild,on=chosen.has(p.id);b.lastChild.textContent=i+1;b.ariaPressed=on;b.ariaLabel=`사진 ${i+1}`;return li}),G=$('pgrid');
+  if(now.length!=G.children.length||now.some((e,i)=>G.children[i]!=e))G.replaceChildren(...now);
+  $('pact').hidden=!chosen.size;$('pcnt').textContent=`${chosen.size}장을 골랐습니다.`}
+$('pact').onclick=async e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;if(a=='off'){chosen.clear();return wall(shots)}
+  const yes=p=>chosen.has(p.id),ids=shots.filter(yes).map(p=>p.id),before=shots;let L=[...shots];
+  if(a=='del'){if(!confirm(`사진 ${ids.length}장을 삭제할까요? 청첩장에서도 사라집니다.`))return;L=L.filter(p=>!yes(p))}
+  else if(a=='first')L=[...L.filter(yes),...L.filter(p=>!yes(p))];
+  else{if(a=='next')L.reverse();for(let i=1;i<L.length;i++)if(yes(L[i])&&!yes(L[i-1]))[L[i-1],L[i]]=[L[i],L[i-1]];if(a=='next')L.reverse()}
+  // 빠르게 눌러도 누른 차례대로 하나씩 보내고, 다 끝나면 서버에 남은 순서를 다시 받아 맞춤
+  moving++;turn++;shots=L;wall(shots);const g=gen;
+  try{const{s,j}=await(line=line.catch(()=>{}).then(()=>g==gen?call('POST',a=='del'?'/admin/photo-delete':'/admin/photo-order',{ids:a=='del'?ids:L.map(p=>p.id)}):{s:0,j:{ok:true}}));if(g!=gen){moving--;return}if(s==401){moving--;return leave(expired)}if(!j.ok)throw 0;if(a=='del')say(`사진 ${ids.length}장을 삭제했습니다`)}
+  catch{if(g!=gen){moving--;return}shots=before;for(const i of ids)chosen.add(i);say((a=='del'?'삭제':'저장')+'하지 못했습니다. 다시 눌러 주세요')}
+  moving--;turn++;wall(shots);if(!moving){ver='';poll()}};
+const b64=b=>new Promise((y,n)=>{const r=new FileReader();r.onload=()=>y(r.result.split(',')[1]);r.onerror=n;r.readAsDataURL(b)});
+async function shrink(f){const u=URL.createObjectURL(f),m=new Image();
+  try{m.src=u;await m.decode();
+    const cut=async(src,W,H,max,limit)=>{const k=Math.min(1,max/Math.max(W,H)),c=el('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);
+      for(let q=.88;;q-=.07){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw 0;if(b.size<=limit||q<.45)return{c,b}}};
+    const big=await cut(m,m.naturalWidth,m.naturalHeight,1600,6e5),w=big.c.width,h=big.c.height,small=await cut(big.c,w,h,560,9e4);
+    const id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await big.b.arrayBuffer()))].slice(0,16).map(v=>v.toString(16).padStart(2,'0')).join('');
+    return{id,w,h,small:await b64(small.b),big:await b64(big.b)}}finally{URL.revokeObjectURL(u)}}
+async function put(files){if(sending||!files.length)return say(sending?'지금 넣는 사진이 다 들어간 뒤에 다시 놓아 주세요':'사진 파일이 없습니다');sending=true;
+  const lock=navigator.wakeLock?.request('screen').catch(()=>{}); // 넣는 동안 폰 화면이 꺼지지 않게 함(되는 기기에서만)
+  $('padd').disabled=true;const g=gen,tell=t=>$('pmsg').textContent=t,bad=[];let n=0,dup=0,stop='';
+  // PC에서는 고른 순서가 뒤섞여 오므로 파일 이름 순서로 넣음. 폰에서는 고른 순서 그대로
+  const F=[...files];if(!matchMedia('(pointer:coarse)').matches)F.sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}));
+  $('pbar').hidden=false;$('pbar').firstChild.style.width='0';
+  for(let i=0;i<F.length&&!stop;i++){tell(`${F.length}장 중 ${i+1}장째 넣고 있습니다. 끝날 때까지 이 화면을 열어 두세요.`);
+    let d;try{d=await shrink(F[i])}catch{bad.push(F[i].name);continue}
+    for(let k=0;;k++){if(g!=gen){stop='out';break}
+      try{const{s,j}=await call('POST','/admin/photo',d,60000);if(g!=gen){stop='out';break}if(s==401){leave(expired);stop='out';break}if(s==409){stop='full';break}if(s==400){bad.push(F[i].name);break}if(!j.ok)throw 0;if(j.dup)dup++;else n++;break}
+      catch{if(k>=9){stop='net';break}await new Promise(r=>setTimeout(r,Math.min(6000,1500*(k+1))))}}
+    $('pbar').firstChild.style.width=(i+1)/F.length*100+'%'}
+  lock?.then(l=>l?.release());sending=false;$('padd').disabled=false;$('pbar').hidden=true;$('pfile').value='';if(stop=='out')return;
+  tell([n?`사진 ${n}장을 넣었습니다. 청첩장에 바로 나옵니다.`:'',dup?`이미 있는 사진 ${dup}장은 넘어갔습니다.`:'',stop=='full'?'60장이 모두 차서 나머지는 넣지 못했습니다.':'',stop=='net'?'연결이 끊겨 멈췄습니다. 같은 사진을 다시 고르시면 남은 것만 이어서 넣습니다.':'',
+    bad.length?`열 수 없는 사진 ${bad.length}장: ${bad.slice(0,5).join(', ')}${bad.length>5?' 등':''}`:'',bad.some(n=>/\.hei[cf]$/i.test(n))?'HEIC 사진은 이 기기에서 열리지 않습니다. 아이폰에서 넣거나 JPG로 바꿔서 넣어 주세요.':''].filter(Boolean).join('\n'));poll()}
+$('padd').onclick=()=>$('pfile').click();$('pfile').onchange=e=>put(e.target.files);addEventListener('beforeunload',e=>{if(sending)e.preventDefault()});
+for(const t of['dragover','dragleave','drop'])$('ph').addEventListener(t,e=>{if(!e.dataTransfer?.types.includes('Files')||$('pbox').hidden)return;e.preventDefault();$('ph').classList.toggle('over',t=='dragover');if(t=='drop')put([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')||/\.(heic|heif)$/i.test(f.name)))});
 // 계좌번호
 function form(){$('plist').replaceChildren(...people.map(p=>{const d=el('div','who');d.append(el('p','',`${p.role} ${p.name}`));
   for(const[k,t,m]of[['bank','은행',20],['account','계좌번호',30]]){const l=el('label');l.append(el('span','',t));const i=el('input');i.value=p[k];i.maxLength=m;i.placeholder=t;i.dataset.k=k;i.dataset.o=p.ord;i.ariaLabel=`${p.role} ${p.name} ${t}`;if(k!='bank')i.inputMode='tel';l.append(i);d.append(l)}return d}))}

@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": {
+    "up": "npx wrangler deploy --cwd worker && (npx wrangler pages project create jaejun-yourim --production-branch main --cwd site || echo If it says the name already exists, that is normal.) && npx wrangler pages deploy site --project-name jaejun-yourim --branch main --commit-message up --commit-dirty=true"
+  }
+}
